@@ -1,0 +1,62 @@
+syntax = "proto3";
+package fetchai.blacklist.v1;
+
+import "amino/amino.proto";
+import "cosmos/msg/v1/msg.proto";
+import "cosmos_proto/cosmos.proto";
+
+option go_package = "github.com/fetchai/cosmos-sdk-account-blacklisting/x/blacklist/types";
+
+// Msg defines the blacklist module's Msg service.
+//
+// A blacklisted account cannot execute transactions, nobody can execute
+// messages on its behalf, and no funds can be sent from it. It still receives
+// funds.
+//
+// The blacklist is managed by the module admins only.
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+
+  // BlacklistAccounts adds accounts to the blacklist.
+  rpc BlacklistAccounts(MsgBlacklistAccounts) returns (MsgBlacklistAccountsResponse);
+
+  // UnblacklistAccounts removes accounts from the blacklist.
+  rpc UnblacklistAccounts(MsgUnblacklistAccounts) returns (MsgUnblacklistAccountsResponse);
+}
+
+// MsgBlacklistAccounts adds the accounts at addresses to the blacklist.
+//
+// The message fails as a whole, without blacklisting any account, if one of
+// the addresses is invalid, listed twice, protected from blacklisting or
+// already blacklisted.
+message MsgBlacklistAccounts {
+  option (cosmos.msg.v1.signer) = "admin";
+  option (amino.name)           = "fetchd/blacklist/MsgBlacklistAccounts";
+
+  // admin is a module admin.
+  string admin = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // addresses are the accounts to blacklist. At least one is required.
+  repeated string addresses = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+}
+
+// MsgBlacklistAccountsResponse is the response of Msg/BlacklistAccounts.
+message MsgBlacklistAccountsResponse {}
+
+// MsgUnblacklistAccounts removes the accounts at addresses from the
+// blacklist.
+//
+// The message fails as a whole, without removing any account, if one of the
+// addresses is invalid, listed twice or not blacklisted.
+message MsgUnblacklistAccounts {
+  option (cosmos.msg.v1.signer) = "admin";
+  option (amino.name)           = "fetchd/blacklist/MsgUnblacklistAccounts";
+
+  // admin is a module admin.
+  string admin = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // addresses are the accounts to remove from the blacklist. At least one is
+  // required.
+  repeated string addresses = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+}
+
+// MsgUnblacklistAccountsResponse is the response of Msg/UnblacklistAccounts.
+message MsgUnblacklistAccountsResponse {}
