@@ -12,7 +12,7 @@ behalf, or have funds leave it. It can still receive funds.
 | `MsgUnblacklistAccounts` | removes a list of accounts from the blacklist |
 | `Query/Account` | whether an account is blacklisted |
 | `Query/Accounts` | all blacklisted accounts |
-| `Query/Params` | the module parameters (the admins) |
+| `Query/Admins` | the admins |
 
 Both messages can be sent only by an admin, and fail as a whole if any of the
 listed addresses cannot be processed. Module accounts, admins and the addresses
@@ -20,7 +20,7 @@ the app declares protected cannot be blacklisted.
 
 There is no message that changes the admins. They are set in the genesis state
 (or by the upgrade handler that adds the module) and can be changed only by an
-upgrade handler calling `Keeper.SetParams`.
+upgrade handler calling `Keeper.SetAdmins`. The module has no parameters.
 
 ## Wiring the module into an app
 

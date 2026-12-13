@@ -7,18 +7,6 @@ import (
 	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
 )
 
-// DefaultParams returns the default module parameters: no admins. Without
-// admins nobody can manage the blacklist.
-func DefaultParams() Params {
-	return Params{}
-}
-
-// Validate checks that all admin addresses are valid and unique.
-func (p Params) Validate() error {
-	_, err := ParseUniqueAddresses(p.Admins)
-	return err
-}
-
 // ParseUniqueAddresses decodes the given bech32 addresses, rejecting invalid
 // and duplicate ones. Duplicates are detected on the decoded address bytes.
 func ParseUniqueAddresses(addrs []string) ([]sdk.AccAddress, error) {

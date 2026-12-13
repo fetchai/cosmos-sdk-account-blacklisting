@@ -15,7 +15,6 @@ func TestGenesisStateValidate(t *testing.T) {
 	addr2 := sdk.AccAddress("address2____________").String()
 
 	require.NoError(t, types.DefaultGenesisState().Validate())
-	require.NoError(t, types.DefaultParams().Validate())
 
 	for name, tc := range map[string]struct {
 		admins, blacklisted []string
@@ -31,11 +30,10 @@ func TestGenesisStateValidate(t *testing.T) {
 		"admin blacklisted": {admins: []string{addr1}, blacklisted: []string{addr2, addr1}, expErr: "invalid blacklisted accounts: admin"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			gs := types.GenesisState{Params: types.Params{Admins: tc.admins}, BlacklistedAccounts: tc.blacklisted}
+			gs := types.GenesisState{Admins: tc.admins, BlacklistedAccounts: tc.blacklisted}
 			err := gs.Validate()
 			if tc.expErr == "" {
 				require.NoError(t, err)
-				require.NoError(t, gs.Params.Validate())
 			} else {
 				require.ErrorContains(t, err, tc.expErr)
 			}

@@ -25,12 +25,12 @@ func NewQueryServerImpl(k Keeper) types.QueryServer {
 
 var _ types.QueryServer = queryServer{}
 
-func (q queryServer) Params(ctx context.Context, _ *types.QueryParamsRequest) (*types.QueryParamsResponse, error) {
-	params, err := q.k.Params.Get(ctx)
+func (q queryServer) Admins(ctx context.Context, _ *types.QueryAdminsRequest) (*types.QueryAdminsResponse, error) {
+	admins, err := q.k.GetAdmins(ctx)
 	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
-	return &types.QueryParamsResponse{Params: params}, nil
+	return &types.QueryAdminsResponse{Admins: admins}, nil
 }
 
 func (q queryServer) Account(ctx context.Context, req *types.QueryAccountRequest) (*types.QueryAccountResponse, error) {

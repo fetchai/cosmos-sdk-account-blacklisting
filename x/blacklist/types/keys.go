@@ -11,8 +11,9 @@ const (
 )
 
 var (
-	// ParamsKey is the store key of the module parameters.
-	ParamsKey = collections.NewPrefix(0)
+	// AdminsKey is the store prefix of the set of admins: the only addresses
+	// allowed to manage the blacklist.
+	AdminsKey = collections.NewPrefix(0)
 
 	// BlacklistedAccountsKey is the store prefix of the blacklist: the set
 	// of blacklisted accounts.

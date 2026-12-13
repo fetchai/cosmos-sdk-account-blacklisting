@@ -3,14 +3,14 @@ package types
 import "fmt"
 
 // DefaultGenesisState returns the default genesis state: no admins and an
-// empty blacklist.
+// empty blacklist. Without admins nobody can manage the blacklist.
 func DefaultGenesisState() *GenesisState {
-	return &GenesisState{Params: DefaultParams()}
+	return &GenesisState{}
 }
 
 // Validate performs the stateless validation of the genesis state.
 func (gs GenesisState) Validate() error {
-	admins, err := ParseUniqueAddresses(gs.Params.Admins)
+	admins, err := ParseUniqueAddresses(gs.Admins)
 	if err != nil {
 		return fmt.Errorf("invalid admins: %w", err)
 	}
