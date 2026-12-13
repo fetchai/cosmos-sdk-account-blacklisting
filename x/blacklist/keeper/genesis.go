@@ -13,7 +13,7 @@ func (k Keeper) InitGenesis(ctx context.Context, gs types.GenesisState) error {
 	if err := gs.Validate(); err != nil {
 		return err
 	}
-	if err := k.SetParams(ctx, gs.Params); err != nil {
+	if err := k.SetAdmins(ctx, gs.Admins); err != nil {
 		return err
 	}
 	for _, a := range gs.BlacklistedAccounts {
@@ -26,7 +26,7 @@ func (k Keeper) InitGenesis(ctx context.Context, gs types.GenesisState) error {
 
 // ExportGenesis returns the module's genesis state.
 func (k Keeper) ExportGenesis(ctx context.Context) (*types.GenesisState, error) {
-	params, err := k.Params.Get(ctx)
+	admins, err := k.GetAdmins(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -38,5 +38,5 @@ func (k Keeper) ExportGenesis(ctx context.Context) (*types.GenesisState, error) 
 	if err != nil {
 		return nil, err
 	}
-	return &types.GenesisState{Params: params, BlacklistedAccounts: blacklisted}, nil
+	return &types.GenesisState{Admins: admins, BlacklistedAccounts: blacklisted}, nil
 }

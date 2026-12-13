@@ -39,7 +39,7 @@ type Keeper struct {
 	isProtected ProtectedAddressFn
 
 	Schema              collections.Schema
-	Params              collections.Item[types.Params]
+	Admins              collections.KeySet[[]byte]
 	BlacklistedAccounts collections.KeySet[[]byte]
 }
 
@@ -58,7 +58,7 @@ func NewKeeper(
 		accountKeeper:       accountKeeper,
 		moduleAddrs:         moduleAddrs,
 		isProtected:         isProtected,
-		Params:              collections.NewItem(sb, types.ParamsKey, "params", codec.CollValue[types.Params](cdc)),
+		Admins:              collections.NewKeySet(sb, types.AdminsKey, "admins", collections.BytesKey),
 		BlacklistedAccounts: collections.NewKeySet(sb, types.BlacklistedAccountsKey, "blacklisted_accounts", collections.BytesKey),
 	}
 
@@ -115,37 +115,48 @@ func (k Keeper) Unblacklist(ctx context.Context, addr sdk.AccAddress) error {
 	return k.BlacklistedAccounts.Remove(ctx, addr)
 }
 
-// SetParams validates and stores the module parameters. A blacklisted account
-// cannot be made an admin: admins are protected from blacklisting, so the
-// admins and the blacklist must stay disjoint.
+// SetAdmins replaces the admins with the given addresses, which must be valid
+// and unique. A blacklisted account cannot be made an admin: admins are
+// protected from blacklisting, so the admins and the blacklist must stay
+// disjoint.
 //
 // There is deliberately no message for this: the admins are set at genesis,
 // or by the upgrade handler that adds the module, and are changed by upgrade
 // handlers only. Without admins nobody can manage the blacklist.
-func (k Keeper) SetParams(ctx context.Context, params types.Params) error {
-	if err := params.Validate(); err != nil {
-		return err
+func (k Keeper) SetAdmins(ctx context.Context, admins []string) error {
+	addrs, err := types.ParseUniqueAddresses(admins)
+	if err != nil {
+		return errorsmod.Wrap(err, "admin")
 	}
-	for _, admin := range params.Admins {
-		if err := k.EnsureNotBlacklisted(ctx, sdk.MustAccAddressFromBech32(admin)); err != nil {
+	for _, addr := range addrs {
+		if err := k.EnsureNotBlacklisted(ctx, addr); err != nil {
 			return errorsmod.Wrap(err, "admin")
 		}
 	}
-	return k.Params.Set(ctx, params)
-}
-
-// isAdmin reports whether the address is one of the admins.
-func (k Keeper) isAdmin(ctx context.Context, addr sdk.AccAddress) (bool, error) {
-	params, err := k.Params.Get(ctx)
-	if err != nil {
-		return false, err
+	if err := k.Admins.Clear(ctx, nil); err != nil {
+		return err
 	}
-	for _, admin := range params.Admins {
-		if sdk.MustAccAddressFromBech32(admin).Equals(addr) {
-			return true, nil
+	for _, addr := range addrs {
+		if err := k.Admins.Set(ctx, addr); err != nil {
+			return err
 		}
 	}
-	return false, nil
+	return nil
+}
+
+// GetAdmins returns the addresses of the admins.
+func (k Keeper) GetAdmins(ctx context.Context) ([]string, error) {
+	var admins []string
+	err := k.Admins.Walk(ctx, nil, func(addr []byte) (bool, error) {
+		admins = append(admins, sdk.AccAddress(addr).String())
+		return false, nil
+	})
+	return admins, err
+}
+
+// IsAdmin reports whether the address is one of the admins.
+func (k Keeper) IsAdmin(ctx context.Context, addr sdk.AccAddress) (bool, error) {
+	return k.Admins.Has(ctx, addr)
 }
 
 // ensureNotProtected returns ErrProtectedAddress for addresses that must
@@ -161,7 +172,7 @@ func (k Keeper) ensureNotProtected(ctx context.Context, addr sdk.AccAddress) err
 	if k.isProtected != nil && k.isProtected(ctx, addr) {
 		return types.ErrProtectedAddress.Wrapf("%s is a protocol-controlled address", addr)
 	}
-	admin, err := k.isAdmin(ctx, addr)
+	admin, err := k.IsAdmin(ctx, addr)
 	if err != nil {
 		return err
 	}

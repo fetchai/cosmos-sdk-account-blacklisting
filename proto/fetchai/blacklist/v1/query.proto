@@ -1,20 +1,17 @@
 syntax = "proto3";
 package fetchai.blacklist.v1;
 
-import "amino/amino.proto";
 import "cosmos/base/query/v1beta1/pagination.proto";
 import "cosmos_proto/cosmos.proto";
-import "fetchai/blacklist/v1/params.proto";
-import "gogoproto/gogo.proto";
 import "google/api/annotations.proto";
 
 option go_package = "github.com/fetchai/cosmos-sdk-account-blacklisting/x/blacklist/types";
 
 // Query defines the blacklist module's Query service.
 service Query {
-  // Params returns the module parameters.
-  rpc Params(QueryParamsRequest) returns (QueryParamsResponse) {
-    option (google.api.http).get = "/fetchai/blacklist/v1/params";
+  // Admins returns the addresses allowed to manage the blacklist.
+  rpc Admins(QueryAdminsRequest) returns (QueryAdminsResponse) {
+    option (google.api.http).get = "/fetchai/blacklist/v1/admins";
   }
 
   // Account returns whether an account is blacklisted.
@@ -28,13 +25,18 @@ service Query {
   }
 }
 
-// QueryParamsRequest is the request of Query/Params.
-message QueryParamsRequest {}
+// QueryAdminsRequest is the request of Query/Admins.
+message QueryAdminsRequest {
+  // pagination defines an optional pagination for the request.
+  cosmos.base.query.v1beta1.PageRequest pagination = 1;
+}
 
-// QueryParamsResponse is the response of Query/Params.
-message QueryParamsResponse {
-  // params are the module parameters.
-  Params params = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+// QueryAdminsResponse is the response of Query/Admins.
+message QueryAdminsResponse {
+  // admins are the addresses allowed to manage the blacklist.
+  repeated string admins = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // pagination defines the pagination in the response.
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
 }
 
 // QueryAccountRequest is the request of Query/Account.

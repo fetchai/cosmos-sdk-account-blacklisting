@@ -127,9 +127,9 @@ func (AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 					Short:     "Query the blacklisted accounts",
 				},
 				{
-					RpcMethod: "Params",
-					Use:       "params",
-					Short:     "Query the blacklist module parameters: the admins",
+					RpcMethod: "Admins",
+					Use:       "admins",
+					Short:     "Query the admins: the addresses allowed to manage the blacklist",
 				},
 			},
 		},

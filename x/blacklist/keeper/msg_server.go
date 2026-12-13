@@ -49,7 +49,7 @@ func (s msgServer) update(
 	if err != nil {
 		return errorsmod.Wrapf(sdkerrors.ErrInvalidAddress, "invalid admin address: %s", err)
 	}
-	isAdmin, err := s.isAdmin(ctx, adminAddr)
+	isAdmin, err := s.IsAdmin(ctx, adminAddr)
 	if err != nil {
 		return err
 	}
