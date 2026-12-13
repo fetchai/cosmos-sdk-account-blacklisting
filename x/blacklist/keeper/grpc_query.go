@@ -25,12 +25,19 @@ func NewQueryServerImpl(k Keeper) types.QueryServer {
 
 var _ types.QueryServer = queryServer{}
 
-func (q queryServer) Admins(ctx context.Context, _ *types.QueryAdminsRequest) (*types.QueryAdminsResponse, error) {
-	admins, err := q.k.GetAdmins(ctx)
-	if err != nil {
-		return nil, status.Error(codes.Internal, err.Error())
+func (q queryServer) Admins(ctx context.Context, req *types.QueryAdminsRequest) (*types.QueryAdminsResponse, error) {
+	if req == nil {
+		return nil, status.Error(codes.InvalidArgument, "empty request")
 	}
-	return &types.QueryAdminsResponse{Admins: admins}, nil
+	admins, pageRes, err := query.CollectionPaginate(ctx, q.k.Admins, req.Pagination,
+		func(addr []byte, _ collections.NoValue) (string, error) {
+			return sdk.AccAddress(addr).String(), nil
+		},
+	)
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+	return &types.QueryAdminsResponse{Admins: admins, Pagination: pageRes}, nil
 }
 
 func (q queryServer) Account(ctx context.Context, req *types.QueryAccountRequest) (*types.QueryAccountResponse, error) {
